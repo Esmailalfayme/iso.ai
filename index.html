@@ -1446,14 +1446,14 @@ function shareMenu(btn){
   if(bloomEl){closeBloom();return;}
   var r=btn.getBoundingClientRect();
   var el=document.createElement('div');el.className='gx-bloom';
-  el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2)+'px';
+  el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.bottom+10)+'px';
   var items=[
     ['<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>','نسخ الرابط',function(){copyText(location.origin+location.pathname);}],
     ['<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>','Markdown',function(){exportMd();}],
     ['<path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M8 16h8v5H8z"/>','PDF',function(){exportPdf();}],
     ['<path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3 21l2.1-5.3A8.5 8.5 0 1 1 21 11.5z"/>','واتساب',function(){var c=curChat();var u='https://wa.me/?text='+encodeURIComponent(((c&&c.title)||'iso.1')+'\n'+location.href);window.open(u,'_blank','noopener');}]
   ];
-  var ang=[12,58,122,168],R=78,vw=window.innerWidth,vh=window.innerHeight,cx0=r.left+r.width/2,cy0=r.top+r.height/2;
+  var ang=[24,66,114,156],R=76,vw=window.innerWidth,vh=window.innerHeight,cx0=r.left+r.width/2,cy0=r.bottom+10;
   items.forEach(function(it,i){
     var b=document.createElement('button');b.type='button';b.className='gx-b';
     b.setAttribute('aria-label',it[1]);b.title=it[1];
