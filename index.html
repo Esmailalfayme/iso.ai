@@ -966,15 +966,19 @@ function shareCard(text,cb){
     x.fillStyle='#4d8dfd';x.fillRect(0,0,W,10);
     x.direction='rtl';x.textAlign='right';
     x.fillStyle='#9dabc9';x.font='600 34px "Segoe UI",Tahoma,sans-serif';x.fillText('تحوت · Thoth',W-70,112);
-    x.fillStyle='#e9eefb';x.font='500 44px "Segoe UI",Tahoma,sans-serif';
     var body=String(text).replace(/\s+/g,' ').trim();
-    if(body.length>520)body=body.slice(0,520)+'…';
-    var words=body.split(' '),line='',y=214,maxW=W-140;
+    if(body.length>620)body=body.slice(0,620)+'…';
+    x.font='500 44px "Segoe UI",Tahoma,sans-serif';
+    var words=body.split(' '),lines=[],line='',maxW=W-140,lh=66,maxLines=Math.floor((H-460)/lh);
     for(var i=0;i<words.length;i++){
       var t=line?line+' '+words[i]:words[i];
-      if(x.measureText(t).width>maxW&&line){x.fillText(line,W-70,y);line=words[i];y+=66;if(y>H-180)break;}else line=t;
+      if(x.measureText(t).width>maxW&&line){lines.push(line);line=words[i];}else line=t;
     }
-    if(y<=H-180&&line)x.fillText(line,W-70,y);
+    if(line)lines.push(line);
+    if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1]+'…';}
+    var startY=Math.max(190,Math.round((H-lines.length*lh)/2));
+    x.fillStyle='#e9eefb';
+    for(var k=0;k<lines.length;k++)x.fillText(lines[k],W-70,startY+k*lh);
     x.fillStyle='#6f7fa0';x.font='400 28px "Segoe UI",Tahoma,sans-serif';x.fillText('iso-ai.pages.dev',W-70,H-60);
     c.toBlob(function(b){cb(b);},'image/png');
   }catch(e){toast('تعذّر إنشاء صورة المشاركة');}
