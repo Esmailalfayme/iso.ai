@@ -153,6 +153,7 @@ main{flex:1;min-width:0;display:flex;flex-direction:column}
 .send.stop{background:var(--fg);color:var(--bg)}
 .prev{display:flex;align-items:center;gap:8px;padding:4px}
 .prev img{height:56px;border-radius:8px}
+.pchip{background:var(--surface-2,rgba(127,127,127,.15));border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* tools */
 .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .tool .lead{color:var(--muted);margin:0 0 12px}
@@ -868,7 +869,7 @@ function sysPrompt(hint){
   return s;
 }
 function renderChat(root){
-  root.innerHTML='<div class="chat"><div class="msgs" id="msgs"><div class="wrap" id="mw" role="log" aria-live="polite"></div></div><div class="composer"><div class="stubar"><div class="stuchips" id="stuchips" aria-label="طلبات دراسية جاهزة"><button type="button" class="stuchip" data-sp="اشرح لي هذا الدرس بأسلوب بسيط لطالب في الثانوية، مع مثال من الحياة اليومية وثلاث نقاط مهمة: ">🎓 شرح درس</button><button type="button" class="stuchip" data-sp="لخّص النص التالي في خمس نقاط، وحافظ على الأرقام والتواريخ، وفي الآخر اكتب أهم فكرة في سطر: ">📝 تلخيص</button><button type="button" class="stuchip" data-sp="حل هذه المسألة خطوة بخطوة، واشرح سبب كل خطوة قبل الناتج: ">🧮 حل مسألة</button><button type="button" class="stuchip" data-sp="ترجم النص التالي إلى الإنجليزية بأسلوب أكاديمي، مع الحفاظ على المصطلحات العلمية والأسماء والأرقام: ">🔤 ترجمة أكاديمية</button></div><p class="stunote">قد يخطئ تحوت في الحساب أو التواريخ؛ راجع كتابك المدرسي قبل الاعتماد على أي رد.</p></div><div class="cbox"><div class="prev" id="prev" hidden></div><textarea class="ta" id="ta" rows="1" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك"></textarea><div class="crow"><button type="button" class="ib" id="bAtt" aria-label="إرفاق صورة">'+ico('clip')+'</button><button type="button" class="ib" id="bMic" aria-label="إملاء صوتي">'+ico('mic')+'</button><button type="button" class="tg" id="tWeb" aria-pressed="false">'+ico('globe',16)+'<span>بحث بالويب</span></button><button type="button" class="tg" id="tImg" aria-pressed="false">'+ico('image',16)+'<span>صورة</span></button><button type="button" class="send" id="bSend" aria-label="إرسال">'+ico('send')+'</button></div></div><input type="file" id="fIn" accept="image/*" hidden></div><div class="foot"><span class="ab" style="flex:1 1 100%;font-size:11.5px;line-height:1.7">Thoth موقع من صنع إسماعيل الفيومي (إسماعيل AI)، مساعد ذكاء اصطناعي عربي مجاني يساعدك على المحادثة وتوليد الصور والبحث بالويب وتلخيص النصوص وترجمتها.</span><span class="pglinks"><a href="about.html">عن الموقع</a> · <a href="uses.html">الاستخدامات</a> · <a href="privacy.html">الخصوصية والشروط</a></span><span>صُنع بواسطة <span class="nm">إسماعيل الفيومي</span> <span class="en">Esmail Alfayme</span></span><span>للدعم والاستفسارات: <a href="https://www.instagram.com/esmail_alfayme/" target="_blank" rel="noopener me">إنستجرام</a></span><span><a href="https://wa.me/201206306306?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%B9%D9%86%D8%AF%D9%8A+%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%B9%D9%86+%D9%85%D9%88%D9%82%D8%B9+Thoth" target="_blank" rel="noopener">واتساب</a></span><a class="num" href="tel:+201206306306">+20 120 630 6306</a></div></div>';
+  root.innerHTML='<div class="chat"><div class="msgs" id="msgs"><div class="wrap" id="mw" role="log" aria-live="polite"></div></div><div class="composer"><div class="stubar"><div class="stuchips" id="stuchips" aria-label="طلبات دراسية جاهزة"><button type="button" class="stuchip" data-sp="اشرح لي هذا الدرس بأسلوب بسيط لطالب في الثانوية، مع مثال من الحياة اليومية وثلاث نقاط مهمة: ">🎓 شرح درس</button><button type="button" class="stuchip" data-sp="لخّص النص التالي في خمس نقاط، وحافظ على الأرقام والتواريخ، وفي الآخر اكتب أهم فكرة في سطر: ">📝 تلخيص</button><button type="button" class="stuchip" data-sp="حل هذه المسألة خطوة بخطوة، واشرح سبب كل خطوة قبل الناتج: ">🧮 حل مسألة</button><button type="button" class="stuchip" data-sp="ترجم النص التالي إلى الإنجليزية بأسلوب أكاديمي، مع الحفاظ على المصطلحات العلمية والأسماء والأرقام: ">🔤 ترجمة أكاديمية</button></div><p class="stunote">قد يخطئ تحوت في الحساب أو التواريخ؛ راجع كتابك المدرسي قبل الاعتماد على أي رد.</p></div><div class="cbox"><div class="prev" id="prev" hidden></div><textarea class="ta" id="ta" rows="1" placeholder="اكتب رسالتك هنا…" aria-label="رسالتك"></textarea><div class="crow"><button type="button" class="ib" id="bAtt" aria-label="إرفاق صورة">'+ico('clip')+'</button><button type="button" class="ib" id="bMic" aria-label="إملاء صوتي">'+ico('mic')+'</button><button type="button" class="tg" id="tWeb" aria-pressed="false">'+ico('globe',16)+'<span>بحث بالويب</span></button><button type="button" class="tg" id="tImg" aria-pressed="false">'+ico('image',16)+'<span>صورة</span></button><button type="button" class="send" id="bSend" aria-label="إرسال">'+ico('send')+'</button></div></div><input type="file" id="fIn" accept="image/*,application/pdf,.pdf" hidden></div><div class="foot"><span class="ab" style="flex:1 1 100%;font-size:11.5px;line-height:1.7">Thoth موقع من صنع إسماعيل الفيومي (إسماعيل AI)، مساعد ذكاء اصطناعي عربي مجاني يساعدك على المحادثة وتوليد الصور والبحث بالويب وتلخيص النصوص وترجمتها.</span><span class="pglinks"><a href="about.html">عن الموقع</a> · <a href="uses.html">الاستخدامات</a> · <a href="privacy.html">الخصوصية والشروط</a></span><span>صُنع بواسطة <span class="nm">إسماعيل الفيومي</span> <span class="en">Esmail Alfayme</span></span><span>للدعم والاستفسارات: <a href="https://www.instagram.com/esmail_alfayme/" target="_blank" rel="noopener me">إنستجرام</a></span><span><a href="https://wa.me/201206306306?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C+%D8%B9%D9%86%D8%AF%D9%8A+%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1+%D8%B9%D9%86+%D9%85%D9%88%D9%82%D8%B9+Thoth" target="_blank" rel="noopener">واتساب</a></span><a class="num" href="tel:+201206306306">+20 120 630 6306</a></div></div>';
   var ta=$('#ta'),fIn=$('#fIn');
   ta.addEventListener('input',function(){autosize(ta);});
   ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!COARSE){e.preventDefault();doSend();}});
@@ -884,8 +885,29 @@ function renderChat(root){
 }
 function syncToggles(){var w=$('#tWeb'),i=$('#tImg');if(w)w.setAttribute('aria-pressed',UI.webMode);if(i)i.setAttribute('aria-pressed',UI.imgMode);}
 function setSendState(){var b=$('#bSend');if(!b)return;b.innerHTML=ico(UI.busy?'stop':'send');b.setAttribute('aria-label',UI.busy?'إيقاف':'إرسال');b.classList.toggle('stop',UI.busy);}
-function renderPrev(){var p=$('#prev');if(!p)return;p.innerHTML='';if(!UI.attach){p.hidden=true;return;}p.hidden=false;p.appendChild(h('img',{src:UI.attach.thumb,alt:'الصورة المرفقة'}));p.appendChild(h('button',{type:'button',class:'ib sm','aria-label':'إزالة',onclick:function(){UI.attach=null;renderPrev();},html:ico('x',16)}));}
-async function attachFile(f){try{var raw=await readFileURL(f),full=await imgResize(raw,1280,0.85),thumb=await imgResize(full,320,0.7);UI.attach={full:full,thumb:thumb};renderPrev();}catch(e){toast('تعذّر قراءة الصورة');}}
+function renderPrev(){var p=$('#prev');if(!p)return;p.innerHTML='';if(!UI.attach){p.hidden=true;return;}p.hidden=false;if(UI.attach.pdf)p.appendChild(h('div',{class:'pchip',dir:'auto'},'📄 '+UI.attach.pdf.name+' · '+UI.attach.pdf.pages+' صفحة'));else p.appendChild(h('img',{src:UI.attach.thumb,alt:'الصورة المرفقة'}));p.appendChild(h('button',{type:'button',class:'ib sm','aria-label':'إزالة',onclick:function(){UI.attach=null;renderPrev();},html:ico('x',16)}));}
+var MAXMB=10,PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',PDFW='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',pdfLoading=null;
+function loadPdfJs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(pdfLoading)return pdfLoading;pdfLoading=new Promise(function(ok,no){var sc=document.createElement('script');sc.src=PDFJS;sc.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;ok(window.pdfjsLib);}catch(e){pdfLoading=null;no(e);}};sc.onerror=function(){pdfLoading=null;no(new Error('load'));};document.head.appendChild(sc);});return pdfLoading;}
+async function readPdf(f){
+  var lib=await loadPdfJs(),buf=await f.arrayBuffer(),doc=await lib.getDocument({data:buf}).promise,n=doc.numPages,max=Math.min(n,60),out='',i;
+  for(i=1;i<=max;i++){var pg=await doc.getPage(i),tc=await pg.getTextContent(),line=tc.items.map(function(x){return x.str;}).join(' ').replace(/\s+/g,' ').trim();if(line)out+='[صفحة '+i+']\n'+line+'\n\n';if(out.length>40000)break;}
+  var trunc=out.length>20000||max<n;if(out.length>20000)out=out.slice(0,20000);
+  return{name:f.name,pages:n,text:out.trim(),truncated:trunc};
+}
+async function attachFile(f){
+  if(f.size>MAXMB*1024*1024){toast('الملف أكبر من '+MAXMB+' ميجابايت');return;}
+  var isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name||'');
+  if(isPdf){
+    toast('جارٍ قراءة الملف…');
+    try{var d=await readPdf(f);
+      if(d.text.replace(/\[صفحة \d+\]|\s/g,'').length<40){toast('لم أجد نصاً في هذا الملف. غالباً هو صور ممسوحة ضوئياً، جرّب إرفاقه كصورة.');return;}
+      UI.attach={pdf:d};renderPrev();
+    }catch(e){toast('تعذّرت قراءة ملف PDF. قد يكون محمياً أو تالفاً.');}
+    return;
+  }
+  if(!/^image\//.test(f.type||'')){toast('نوع الملف غير مدعوم. أرفق صورة أو PDF.');return;}
+  try{var raw=await readFileURL(f),full=await imgResize(raw,1280,0.85),thumb=await imgResize(full,320,0.7);UI.attach={full:full,thumb:thumb};renderPrev();}catch(e){toast('تعذّر قراءة الصورة');}
+}
 function doSend(){var ta=$('#ta');var t=ta.value;if(!t.trim()&&!UI.attach)return;ta.value='';autosize(ta);submit(t);}
 function heroEl(){
   var d=h('div',{class:'hero'});
@@ -898,7 +920,7 @@ function renderMsgs(){var w=$('#mw');if(!w)return;var c=curChat();w.innerHTML=''
 function acts(defs){var d=h('div',{class:'acts'});defs.forEach(function(x){d.appendChild(h('button',{type:'button',class:'mini','data-act':x[0],html:ico(x[1],16)+'<span>'+x[2]+'</span>'}));});return d;}
 function sourcesEl(list){var ol=h('ol');list.forEach(function(s){var li=h('li');if(s.url)li.appendChild(h('a',{href:s.url,target:'_blank',rel:'noopener noreferrer'},s.title||s.url));else li.appendChild(document.createTextNode(s.title));if(s.url)li.appendChild(h('small',null,' · '+hostOf(s.url)));ol.appendChild(li);});return h('div',{class:'sources'},h('h4',null,'المصادر'),ol);}
 function msgEl(m,isLast){
-  if(m.role==='user'){var b=h('div',{class:'bubble',dir:'auto'});if(m.img)b.appendChild(h('img',{class:'att',src:m.img,alt:'صورة مرفقة'}));if(m.content)b.appendChild(h('div',{class:'ut'},m.content));return h('div',{class:'msg u','data-mid':m.id},b);}
+  if(m.role==='user'){var b=h('div',{class:'bubble',dir:'auto'});if(m.img)b.appendChild(h('img',{class:'att',src:m.img,alt:'صورة مرفقة'}));if(m.pdf)b.appendChild(h('div',{class:'pchip',dir:'auto'},'📄 '+m.pdf.name+' · '+m.pdf.pages+' صفحة'));if(m.content)b.appendChild(h('div',{class:'ut'},m.content));return h('div',{class:'msg u','data-mid':m.id},b);}
   var body=h('div',{class:'body'});fillAssistant(body,m,isLast);
   return h('div',{class:'msg a','data-mid':m.id},h('div',{class:'av',html:logoSvg(26)}),body);
 }
@@ -990,9 +1012,10 @@ function shareCard(text,cb){
 function dlImage(m){var ext=m.blob?(m.blob.type.split('/')[1]||'png').replace('jpeg','jpg'):'jpg',name='iso1-'+(m.id||uid())+'.'+ext;if(m.blob)download(name,m.blob);else if(m.gen&&m.gen.thumb)download(name,dataURLToBlob(m.gen.thumb));else if(m.gen&&m.gen.url)window.open(m.gen.url,'_blank');}
 function buildContext(c,upto,hint){
   var hist=[],lastImg=-1,i,m;
-  for(i=0;i<c.msgs.length;i++){if(c.msgs[i]===upto)break;if(c.msgs[i].role==='user'&&c.msgs[i].imgFull)lastImg=i;}
+  var lastPdf=-1;for(i=0;i<c.msgs.length;i++){if(c.msgs[i]===upto)break;if(c.msgs[i].role==='user'&&c.msgs[i].imgFull)lastImg=i;if(c.msgs[i].role==='user'&&c.msgs[i].pdfText)lastPdf=i;}
   for(i=0;i<c.msgs.length;i++){m=c.msgs[i];if(m===upto)break;if(m.err)continue;
-    if(m.role==='user'){if(i===lastImg)hist.push({role:'user',content:[{type:'text',text:m.content||'صف هذه الصورة'},{type:'image_url',image_url:{url:m.imgFull}}]});else hist.push({role:'user',content:(m.content||'')+(m.img?'\n[أرفق المستخدم صورة]':'')});}
+    if(m.role==='user'&&m.pdf){hist.push({role:'user',content:(i===lastPdf&&m.pdfText?'[ملف PDF مرفق: '+m.pdf.name+' ('+m.pdf.pages+' صفحة'+(m.pdf.truncated?'، النص مقتطع':'')+')]\n<<<بداية الملف\n'+m.pdfText+'\nنهاية الملف>>>\nأجب اعتماداً على نص الملف فقط، واذكر رقم الصفحة عند الاقتباس، وإن لم تجد الجواب في الملف فقل ذلك صراحة.\n\nسؤال المستخدم: ':'[أرفق المستخدم ملف PDF: '+m.pdf.name+']\n')+(m.content||'لخّص هذا الملف')});}
+    else if(m.role==='user'){if(i===lastImg)hist.push({role:'user',content:[{type:'text',text:m.content||'صف هذه الصورة'},{type:'image_url',image_url:{url:m.imgFull}}]});else hist.push({role:'user',content:(m.content||'')+(m.img?'\n[أرفق المستخدم صورة]':'')});}
     else if(m.gen)hist.push({role:'assistant',content:'[أنشأتُ صورة بهذا الوصف: '+m.gen.prompt+']'});
     else if(m.content)hist.push({role:'assistant',content:m.content});}
   hist=hist.slice(-24);while(hist.length&&hist[0].role!=='user')hist.shift();
@@ -1003,10 +1026,10 @@ async function submit(text){
   if(UI.busy)return;text=(text||'').trim();var att=UI.attach;if(!text&&!att)return;
   var c=curChat();if(!c){c={id:uid(),title:'محادثة جديدة',ts:Date.now(),msgs:[]};chats.unshift(c);curId=c.id;}
   var sl=parseSlash(text),mode=null,route=null;
-  if(sl){mode=sl.mode;text=sl.text;}else if(UI.imgMode)mode='image';else if(UI.webMode)mode='web';else{route=detectRoute(text,att);if(route==='image'||route==='edit'||route==='web')mode=route;}
+  if(sl){mode=sl.mode;text=sl.text;}else if(UI.imgMode)mode='image';else if(UI.webMode)mode='web';else if(att&&att.pdf){route=null;}else{route=detectRoute(text,att);if(route==='image'||route==='edit'||route==='web')mode=route;}
   if(mode&&!route)route=mode;
-  var um={id:uid(),role:'user',content:text};if(att){um.img=att.thumb;um.imgFull=att.full;}
-  c.msgs.push(um);if(c.title==='محادثة جديدة')c.title=(text||'صورة').slice(0,42);
+  var um={id:uid(),role:'user',content:text};if(att&&att.pdf){um.pdf={name:att.pdf.name,pages:att.pdf.pages,truncated:att.pdf.truncated};um.pdfText=att.pdf.text;}else if(att){um.img=att.thumb;um.imgFull=att.full;}
+  c.msgs.push(um);if(c.title==='محادثة جديدة')c.title=(text||(att&&att.pdf?att.pdf.name:'صورة')).slice(0,42);
   UI.attach=null;renderPrev();if(UI.view!=='chat')go('chat');
   await runAssistant(c,mode,text,route);
 }
