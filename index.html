@@ -24,7 +24,12 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="apple-touch-icon" href="https://esmailalfayme.github.io/iso.ai/og.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thoth">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 :root{--bg:#F2F4F6;--surface:#FFFFFF;--surface-2:#EAEEF2;--fg:#0F1A24;--muted:#5B6B7A;--line:#D8DFE6;--accent:#0A6FA8;--accent-2:#3FA3D6;--accent-3:#064B73;--soft:#DDEEF7;--on-accent:#FFFFFF;--danger:#B3261E;--danger-bg:#FBE9E7;--code-bg:#0F1A24;--code-fg:#E6ECF2;--shadow:0 1px 2px rgba(15,26,36,.06),0 4px 16px rgba(15,26,36,.06);color-scheme:light}
@@ -1690,6 +1695,7 @@ window.__isoAddons=1;
 
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 </body>
 </html>
 
