@@ -736,8 +736,8 @@ async function wikiSearch(q,n,sig){
   return pages.filter(function(p){return p.extract;}).map(function(p){return{title:p.title+' — ويكيبيديا ('+lang+')',url:p.fullurl,text:p.extract};});
 }
 async function tavilySearch(q,n,depth,sig){
-  var res=await fetchT('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.tavily},body:JSON.stringify({query:q,max_results:n,search_depth:depth==='deep'?'advanced':'basic'}),signal:sig},25000);
-  if(!res.ok)throw new Error('Tavily '+res.status);var j=await res.json();
+  var res=await fetchT('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:q,n:n,depth:depth}),signal:sig},25000);
+  if(!res.ok)throw new Error('search '+res.status);var j=await res.json();
   return(j.results||[]).map(function(r){return{title:r.title||r.url,url:r.url,text:r.content||''};});
 }
 async function readUrl(u,sig){
@@ -755,7 +755,7 @@ async function runResearch(o){
   step('plan');try{queries=await planQueries(q,sig);}catch(e){if(e.name==='AbortError')throw e;queries=[q];}
   step('collect');var tasks=[];
   queries.slice(0,3).forEach(function(qq){tasks.push(wikiSearch(qq,Math.max(2,Math.ceil(N/2)),sig).catch(function(){return[];}));});
-  if(S.tavily)tasks.push(tavilySearch(q,N,depth,sig).catch(function(e){if(e.name==='AbortError')throw e;return[];}));
+  tasks.unshift(tavilySearch(q,N,depth,sig).catch(function(e){if(e.name==='AbortError')throw e;return[];}));
   (o.urls||[]).forEach(function(u){tasks.push(readUrl(u,sig).then(function(t){return[{title:u,url:u,text:t}];}).catch(function(){return[];}));});
   var found=[].concat.apply([],await Promise.all(tasks)),seen={},src=[];
   found.forEach(function(s){var k=s.url||s.title;if(!k||seen[k])return;seen[k]=1;src.push(s);});
@@ -866,7 +866,7 @@ function detectRoute(text,att){
   if(att)return null;
   if(isImageIntent(text))return 'image';
   if(/(ترجم|ترجمه|translate)/.test(head))return 'translate';
-  if(extractUrls(text).length||/(ابحث|دور علي|بحث عن|ابحث عن|search for|look up|google |اخر اخبار|latest news|ما اخر)/.test(head))return 'web';
+  if(extractUrls(text).length||/(ابحث|دور علي|بحث عن|ابحث عن|search for|look up|google |اخر اخبار|latest news|ما اخر|اليوم|الان|حاليا|سعر|اسعار|نتيجه|نتايج|مباراه|طقس|اخبار|today|right now|current|latest|price of|score|weather|news)/.test(head)&&text.length>8)return 'web';
   if(/(لخص|تلخيص|اختصر|summari[sz]e|tl;?dr)/.test(head))return 'summarize';
   if(/(اعد صياغه|اعد كتابه|صياغه اخري|reword|paraphrase|rephrase|rewrite)/.test(head))return 'rewrite';
   if(/(صحح|دقق|تدقيق|اخطاء|proofread|grammar|spell)/.test(head))return 'proofread';
