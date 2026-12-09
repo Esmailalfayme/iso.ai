@@ -1,0 +1,17 @@
+{
+  "name": "تحوت (Thoth)",
+  "short_name": "Thoth",
+  "description": "مساعد ذكاء اصطناعي عربي مجاني: محادثة، صور، بحث بالويب، تلخيص وترجمة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
+  "icons": [
+    { "src": "icons/icon-192", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
