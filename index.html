@@ -332,6 +332,7 @@ main{background:var(--bg)}
 .foot .nm{color:var(--fg);font-weight:600}
 .foot .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
 @media(max-width:420px){.foot{font-size:11.5px;gap:2px 10px}}
+.hero-about{max-width:520px;margin:0 auto 14px;padding:0 16px;color:var(--muted);font-size:14px;line-height:1.9;text-wrap:balance}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
 <style id="thoth-growth">
@@ -937,7 +938,7 @@ async function attachFile(f){
 function doSend(){var ta=$('#ta');var t=ta.value;if(!t.trim()&&!UI.attach)return;ta.value='';autosize(ta);submit(t);}
 function heroEl(){
   var d=h('div',{class:'hero'});
-  d.innerHTML='<div class="hero-mark">'+logoSvg(52)+'</div><h1 class="hero-name">تحوت · Thoth · مساعد ذكاء اصطناعي عربي</h1><p class="hero-word">'+(S.name?'أهلاً '+esc(S.name)+'، ':'أهلاً بك، ')+'كيف أساعدك اليوم؟</p><p class="hero-sub">محادثة، توليد صور، بحث بالويب، تلخيص وترجمة. اكتب ما تريد وسأفهم المطلوب تلقائياً.</p>';
+  d.innerHTML='<div class="hero-mark">'+logoSvg(52)+'</div><h1 class="hero-name">تحوت · Thoth · مساعد ذكاء اصطناعي عربي</h1><p class="hero-word">'+(S.name?'أهلاً '+esc(S.name)+'، ':'أهلاً بك، ')+'كيف أساعدك اليوم؟</p><p class="hero-sub">محادثة، توليد صور، بحث بالويب، تلخيص وترجمة. اكتب ما تريد وسأفهم المطلوب تلقائياً.</p><p class="hero-about">أنا إسماعيل، وعملت تحوت عشان يبقى عندك مساعد بالعربي في مكان واحد وببلاش: تكتب كل حاجة في خانة واحدة، وهو يرد، يرسم، يبحث، يلخص ويترجم. جرّب واسألني أي حاجة.</p>';
   if(needsKey())d.appendChild(h('div',{class:'notice'},h('b',null,'خطوة واحدة للبدء'),h('p',null,'للبدء، أنشئ مفتاحاً مجانياً من Pollinations والصقه في الإعدادات، أو اختر مزوّداً آخر.'),h('div',{class:'row'},h('a',{class:'btn sm',href:'https://enter.pollinations.ai',target:'_blank',rel:'noopener'},'إنشاء مفتاح مجاني'),h('button',{class:'btn sm pri',type:'button',onclick:openSettings},'فتح الإعدادات'))));
   return d;
 }
@@ -1227,12 +1228,12 @@ function openSettings(){
     var cs=chats.filter(function(c){return c.msgs&&c.msgs.length;});
     $('#sCnt').textContent=cs.length?('عدد المحادثات: '+cs.length):'لا توجد محادثات محفوظة.';
     var box=$('#sList');box.innerHTML='';
-    cs.forEach(function(c){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px';var t=document.createElement('span');t.textContent=c.title||'محادثة';t.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.addEventListener('click',function(){delChat(c.id);list();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
+    cs.forEach(function(c){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;box-sizing:border-box';var t=document.createElement('span');t.textContent=c.title||'محادثة';t.dir='rtl';t.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 0;text-align:right;unicode-bidi:isolate';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.style.flex='none';d.addEventListener('click',function(){delChat(c.id);list();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
   }
   function memList(){
     $('#sMemC').textContent=MEM.length?('المحفوظ: '+MEM.length+' (يُحفظ في حسابك إن سجّلت الدخول، وإلا في هذا المتصفح)'):'لا توجد معلومات محفوظة بعد.';
     var box=$('#sMemL');box.innerHTML='';
-    MEM.forEach(function(f){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px';var t=document.createElement('span');t.textContent=f.t;t.style.cssText='min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.addEventListener('click',function(){MEM=MEM.filter(function(x){return x.id!==f.id;});memSave();memList();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
+    MEM.forEach(function(f){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;box-sizing:border-box';var t=document.createElement('span');t.textContent=f.t;t.style.cssText='min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.style.flex='none';d.addEventListener('click',function(){MEM=MEM.filter(function(x){return x.id!==f.id;});memSave();memList();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
   }
   $('#sMem').checked=S.memory!==false;$('#sMem').addEventListener('change',function(){S.memory=this.checked;saveS();});
   $('#sMemA').addEventListener('click',function(){var i=$('#sMemI');if(memAdd(i.value)){memSave();i.value='';memList();}});
