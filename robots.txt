@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://esmailalfayme.github.io/iso.ai/sitemap.xml
+Sitemap: https://iso-ai.pages.dev/sitemap.xml
