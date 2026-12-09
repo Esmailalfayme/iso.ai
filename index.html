@@ -551,7 +551,7 @@ var PROVIDERS={
 var DEF={provider:PUB?'iso':'pollinations',base:'',key:'',model:'',imgProvider:PUB?'iso':'pollinations',imgKey:'',imgModel:'black-forest-labs/flux.1.1-pro',tavily:'',searchModel:'',name:'',lang:'auto',persona:'',temp:0.7,dictLang:'ar-EG',theme:'auto',enhance:true,length:'balanced'};
 var S=Object.assign({},DEF,LS.get('iso1.s',{}));
 var MODELS=[['','تلقائي (موصى به)'],['gemini-fast','سريع'],['gemini-large','أعمق']];
-if(PUB){S.provider='iso';S.base='';S.key='';S.imgProvider='iso';S.imgKey='';S.tavily='';S.searchModel='';if(!MODELS.some(function(m){return m[0]===S.model;}))S.model='';}
+if(PUB){S.provider='iso';S.base='';S.key='';S.imgProvider='iso';S.imgKey='';S.tavily='';S.searchModel='';S.model='';}
 if(['short','balanced','long'].indexOf(S.length)<0)S.length='balanced';
 function saveS(){LS.set('iso1.s',S);}
 var chats=(LS.get('iso1.chats',[])||[]).map(function(c){c.msgs=(c.msgs||[]).filter(function(m){return m.role==='user'||m.content||m.gen||m.err;});return c;});
@@ -1157,8 +1157,7 @@ function openSettings(){
   sh.innerHTML='<div class="sh-h"><h2>الإعدادات</h2><button class="ib" id="sClose" type="button" aria-label="إغلاق">'+ico('x')+'</button></div>'+
   '<h3 class="sec">المظهر</h3><div class="field"><label for="sTh">الوضع</label><select class="select" id="sTh">'+opts([['auto','حسب الجهاز'],['light','فاتح'],['dark','داكن']],S.theme)+'</select></div>'+
   '<h3 class="sec">اللغة</h3><div class="opts"><div class="field"><label for="sLg">لغة الردود</label><select class="select" id="sLg">'+opts([['auto','تلقائي'],['ar','العربية'],['en','English']],S.lang)+'</select></div><div class="field"><label for="sDl">لغة الإملاء الصوتي</label><select class="select" id="sDl">'+opts([['ar-EG','العربية (مصر)'],['ar-SA','العربية (السعودية)'],['en-US','English']],S.dictLang)+'</select></div></div>'+
-  '<h3 class="sec">الذكاء الاصطناعي</h3><div class="field"><label for="sMd">النموذج</label><select class="select" id="sMd">'+opts(MODELS,S.model)+'</select></div>'+
-  '<div class="field"><label for="sLn">طول الرد</label><select class="select" id="sLn">'+opts([['short','مختصر'],['balanced','متوازن'],['long','مفصّل']],S.length)+'</select></div>'+
+  '<h3 class="sec">الذكاء الاصطناعي</h3><div class="field"><label for="sLn">طول الرد</label><select class="select" id="sLn">'+opts([['short','مختصر'],['balanced','متوازن'],['long','مفصّل']],S.length)+'</select></div>'+
   '<div class="field"><label for="sTp">الإبداع في الردود: <span id="sTpV"></span></label><input id="sTp" type="range" min="0" max="1.2" step="0.1"></div>'+
   '<label class="chk"><input type="checkbox" id="sEn"> تحسين وصف الصور تلقائياً</label>'+
   '<h3 class="sec">التخصيص</h3><div class="field"><label for="sNm">اسمك</label><input class="input" id="sNm"></div><div class="field"><label for="sPs">تعليمات إضافية دائمة</label><textarea class="textarea" id="sPs" rows="3" placeholder="مثال: خاطبني بلهجة مصرية وكن مختصراً"></textarea></div>'+
@@ -1169,7 +1168,6 @@ function openSettings(){
   $('#sEn').checked=!!S.enhance;$('#sEn').addEventListener('change',function(){S.enhance=this.checked;IM.enhance=this.checked;saveS();});
   $('#sNm').value=S.name;set('#sNm','name');$('#sPs').value=S.persona;$('#sPs').addEventListener('input',function(){S.persona=this.value;saveS();});
   $('#sLg').addEventListener('change',function(){S.lang=this.value;saveS();});
-  $('#sMd').addEventListener('change',function(){S.model=this.value;saveS();});
   $('#sLn').addEventListener('change',function(){S.length=this.value;saveS();});
   $('#sTh').addEventListener('change',function(){S.theme=this.value;saveS();applyTheme();});
   $('#sDl').addEventListener('change',function(){S.dictLang=this.value;saveS();});
