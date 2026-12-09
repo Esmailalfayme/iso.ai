@@ -549,11 +549,31 @@ var PROVIDERS={
  gemini:{label:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-flash-latest',link:'https://aistudio.google.com/apikey',hint:'مفتاح مجاني من Google AI Studio.'},
  ollama:{label:'Ollama (على جهازك)',base:'http://localhost:11434/v1',model:'llama3.2',link:'',hint:'شغّل Ollama على جهازك وفعّل OLLAMA_ORIGINS=* ليقبل الاتصال من المتصفح.'},
  custom:{label:'مخصص (متوافق مع OpenAI)',base:'',model:'',link:'',hint:'أي خدمة تدعم مسار /chat/completions بصيغة OpenAI.'}};
-var DEF={provider:PUB?'iso':'pollinations',base:'',key:'',model:'',imgProvider:PUB?'iso':'pollinations',imgKey:'',imgModel:'black-forest-labs/flux.1.1-pro',tavily:'',searchModel:'',name:'',lang:'auto',persona:'',temp:0.7,dictLang:'ar-EG',theme:'auto',enhance:true,length:'balanced'};
+var DEF={provider:PUB?'iso':'pollinations',base:'',key:'',model:'',imgProvider:PUB?'iso':'pollinations',imgKey:'',imgModel:'black-forest-labs/flux.1.1-pro',tavily:'',searchModel:'',name:'',lang:'auto',persona:'',temp:0.7,dictLang:'ar-EG',theme:'auto',enhance:true,length:'balanced',memory:true};
 var S=Object.assign({},DEF,LS.get('iso1.s',{}));
 var MODELS=[['','تلقائي (موصى به)'],['gemini-fast','سريع'],['gemini-large','أعمق']];
 if(PUB){S.provider='iso';S.base='';S.key='';S.imgProvider='iso';S.imgKey='';S.tavily='';S.searchModel='';S.model='';}
 if(['short','balanced','long'].indexOf(S.length)<0)S.length='balanced';
+var MEM=LS.get('iso1.mem',[])||[];if(!Array.isArray(MEM))MEM=[];
+function memNorm(t){return String(t||'').replace(/\s+/g,' ').trim();}
+function memAdd(t){t=memNorm(t).slice(0,160);if(t.length<3)return false;var k=t.toLowerCase();if(MEM.some(function(m){return m.t.toLowerCase()===k;}))return false;MEM.push({id:Math.random().toString(36).slice(2,9),t:t,ts:Date.now()});if(MEM.length>40)MEM=MEM.slice(-40);return true;}
+var memT=null;
+function memSave(){LS.set('iso1.mem',MEM);clearTimeout(memT);memT=setTimeout(memPush,1200);}
+function memPush(){if(typeof SB==='undefined'||!SB||typeof USER==='undefined'||!USER)return;SB.from('chats').upsert([{id:'__memory__',user_id:USER.id,title:'__memory__',ts:Date.now(),data:{facts:MEM}}],{onConflict:'user_id,id'}).then(function(){});}
+function memPrompt(){if(S.memory===false||!MEM.length)return '';return '\nما تتذكره عن المستخدم (حقائق وتفضيلات دائمة. استخدمها عندما تفيد الإجابة ولا تقل إنها مخزّنة إلا إذا سُئلت):\n'+MEM.map(function(m){return '- '+m.t;}).join('\n');}
+var memBusy=false;
+async function learnMemory(text){
+  if(S.memory===false||memBusy||!text||text.length<8||text.length>700)return;
+  if(!/(اسمي|انا |أنا |عندي|بحب|احب|أحب|بكره|افضل|أفضل|اسكن|ساكن|بدرس|دراست|اشتغل|شغلي|تذكر|لا تنس|دايما|دائما|my name|i am|i'm|i live|i like|i love|i prefer|i work|i study|remember)/i.test(text))return;
+  memBusy=true;
+  try{
+    var t=await chatCall([{role:'system',content:'استخرج من رسالة المستخدم فقط الحقائق الشخصية الدائمة أو التفضيلات (الاسم، الدراسة، العمل، المدينة، الاهتمامات، أسلوب الرد المفضل، أو شيء طلب صراحةً أن تتذكره). تجاهل الأسئلة والمهام المؤقتة ولا تخترع شيئاً. أخرج مصفوفة JSON فقط من جمل قصيرة (كل جملة تبدأ بـ "المستخدم" أو "User")، أو [] إن لم يوجد شيء.'},{role:'user',content:text}],{temperature:0,timeout:25000});
+    var m=String(t||'').match(/\[[\s\S]*\]/),arr=m?JSON.parse(m[0]):[],added=0;
+    if(Array.isArray(arr))arr.slice(0,4).forEach(function(x){if(typeof x==='string'&&memAdd(x))added++;});
+    if(added){memSave();toast('حفظتُ ذلك في ذاكرتي. يمكنك مراجعتها من الإعدادات.');}
+  }catch(e){}
+  memBusy=false;
+}
 function saveS(){LS.set('iso1.s',S);}
 var chats=(LS.get('iso1.chats',[])||[]).map(function(c){c.msgs=(c.msgs||[]).filter(function(m){return m.role==='user'||m.content||m.gen||m.err;});return c;});
 chats=chats.filter(function(c){return c.msgs.length;});var curId=null;
@@ -865,6 +885,7 @@ function sysPrompt(hint){
   if(S.lang==='ar')s+='\nأجب دائماً بالعربية.';else if(S.lang==='en')s+='\nAlways answer in English.';
   if(S.length==='short')s+='\nاجعل الرد قصيراً ومباشراً قدر الإمكان.';else if(S.length==='long')s+='\nاشرح بالتفصيل مع أمثلة عندما يفيد ذلك.';
   if(S.persona)s+='\nتعليمات إضافية من المستخدم:\n'+S.persona;
+  s+=memPrompt();
   if(hint)s+='\n'+hint;
   return s;
 }
@@ -1055,6 +1076,7 @@ async function runAssistant(c,mode,text,route){
   }
   am.live=false;am.status='';UI.busy=false;UI.ctrl=null;saveChats();
   if(UI.view==='chat'){renderMsgs();setSendState();}renderHistory();
+  if(!am.err&&mode!=='image'&&mode!=='edit')learnMemory(text);
 }
 function regen(){
   if(UI.busy)return;var c=curChat();if(!c)return;var last=c.msgs[c.msgs.length-1];if(!last||last.role!=='assistant')return;
@@ -1184,6 +1206,7 @@ function openSettings(){
   '<div class="field"><label for="sTp">الإبداع في الردود: <span id="sTpV"></span></label><input id="sTp" type="range" min="0" max="1.2" step="0.1"></div>'+
   '<label class="chk"><input type="checkbox" id="sEn"> تحسين وصف الصور تلقائياً</label>'+
   '<h3 class="sec">التخصيص</h3><div class="field"><label for="sNm">اسمك</label><input class="input" id="sNm"></div><div class="field"><label for="sPs">تعليمات إضافية دائمة</label><textarea class="textarea" id="sPs" rows="3" placeholder="مثال: خاطبني بلهجة مصرية وكن مختصراً"></textarea></div>'+
+  '<h3 class="sec">الذاكرة</h3><label class="chk"><input type="checkbox" id="sMem"> تذكّر معلوماتي وتفضيلاتي بين المحادثات</label><p class="hint" id="sMemC"></p><div id="sMemL" class="row" style="flex-direction:column;align-items:stretch;gap:6px;max-height:180px;overflow-y:auto"></div><div class="row" style="margin-top:8px"><input class="input" id="sMemI" placeholder="أضف معلومة تريدني أن أتذكرها" style="flex:1;min-width:0"><button class="btn sm" id="sMemA" type="button">إضافة</button><button class="btn sm danger" id="sMemX" type="button">مسح الذاكرة</button></div>'+
   '<h3 class="sec">المحادثات</h3><p class="hint" id="sCnt"></p><div id="sList" class="row" style="flex-direction:column;align-items:stretch;gap:6px;max-height:180px;overflow-y:auto"></div>'+
   '<div class="row" style="margin-top:10px"><button class="btn sm" id="sExp" type="button">تصدير</button><label class="btn sm" for="sImp">استيراد</label><input type="file" id="sImp" accept="application/json" hidden><button class="btn sm danger" id="sClr" type="button">حذف كل المحادثات</button></div>'+
   '<p class="hint">كل شيء يُحفظ في متصفحك فقط. تُرسل رسائلك إلى خدمة Thoth لتوليد الردود.</p>';
@@ -1201,6 +1224,15 @@ function openSettings(){
     var box=$('#sList');box.innerHTML='';
     cs.forEach(function(c){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px';var t=document.createElement('span');t.textContent=c.title||'محادثة';t.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.addEventListener('click',function(){delChat(c.id);list();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
   }
+  function memList(){
+    $('#sMemC').textContent=MEM.length?('المحفوظ: '+MEM.length+' (يُحفظ في حسابك إن سجّلت الدخول، وإلا في هذا المتصفح)'):'لا توجد معلومات محفوظة بعد.';
+    var box=$('#sMemL');box.innerHTML='';
+    MEM.forEach(function(f){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px';var t=document.createElement('span');t.textContent=f.t;t.style.cssText='min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.addEventListener('click',function(){MEM=MEM.filter(function(x){return x.id!==f.id;});memSave();memList();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
+  }
+  $('#sMem').checked=S.memory!==false;$('#sMem').addEventListener('change',function(){S.memory=this.checked;saveS();});
+  $('#sMemA').addEventListener('click',function(){var i=$('#sMemI');if(memAdd(i.value)){memSave();i.value='';memList();}});
+  var mx=$('#sMemX'),marm=false;mx.addEventListener('click',function(){if(!marm){marm=true;mx.textContent='اضغط للتأكيد';return;}MEM=[];memSave();memList();mx.textContent='مسح الذاكرة';marm=false;});
+  memList();
   list();
   $('#sExp').addEventListener('click',function(){download('thoth-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({v:1,chats:chats.map(function(c){return{id:c.id,title:c.title,ts:c.ts,msgs:c.msgs.map(stripMsg)};}),gallery:gallery}),'application/json');});
   $('#sImp').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result),ids={};chats.forEach(function(c){ids[c.id]=1;});(d.chats||[]).forEach(function(c){if(c&&c.id&&!ids[c.id])chats.push(c);});chats.sort(function(a,b){return b.ts-a.ts;});saveChats();toast('تم الاستيراد');renderHistory();list();}catch(e){toast('ملف غير صالح');}};fr.readAsText(f);});
@@ -1245,6 +1277,7 @@ function cloudPull(){
     if(res.error){pulling=false;toast('تعذّر تحميل محادثاتك');return;}
     var byId={};chats.forEach(function(c){byId[c.id]=c;});
     (res.data||[]).forEach(function(r){
+      if(r.id==='__memory__'){var added=false;((r.data&&r.data.facts)||[]).forEach(function(f){if(f&&f.t&&memAdd(f.t))added=true;});if(added)memSave();return;}
       var rc={id:r.id,title:r.title||'محادثة',ts:+r.ts||0,msgs:(r.data&&r.data.msgs)||[]};
       synced[r.id]=JSON.stringify(cloudForm(rc));
       var lc=byId[r.id];
