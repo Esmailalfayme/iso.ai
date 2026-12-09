@@ -548,8 +548,11 @@ var PROVIDERS={
  gemini:{label:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',model:'gemini-flash-latest',link:'https://aistudio.google.com/apikey',hint:'مفتاح مجاني من Google AI Studio.'},
  ollama:{label:'Ollama (على جهازك)',base:'http://localhost:11434/v1',model:'llama3.2',link:'',hint:'شغّل Ollama على جهازك وفعّل OLLAMA_ORIGINS=* ليقبل الاتصال من المتصفح.'},
  custom:{label:'مخصص (متوافق مع OpenAI)',base:'',model:'',link:'',hint:'أي خدمة تدعم مسار /chat/completions بصيغة OpenAI.'}};
-var DEF={provider:PUB?'iso':'pollinations',base:'',key:'',model:'',imgProvider:PUB?'iso':'pollinations',imgKey:'',imgModel:'black-forest-labs/flux.1.1-pro',tavily:'',searchModel:'',name:'',lang:'auto',persona:'',temp:0.7,dictLang:'ar-EG',theme:'auto',enhance:true};
+var DEF={provider:PUB?'iso':'pollinations',base:'',key:'',model:'',imgProvider:PUB?'iso':'pollinations',imgKey:'',imgModel:'black-forest-labs/flux.1.1-pro',tavily:'',searchModel:'',name:'',lang:'auto',persona:'',temp:0.7,dictLang:'ar-EG',theme:'auto',enhance:true,length:'balanced'};
 var S=Object.assign({},DEF,LS.get('iso1.s',{}));
+var MODELS=[['','تلقائي (موصى به)'],['gemini-fast','سريع'],['gemini-large','أعمق']];
+if(PUB){S.provider='iso';S.base='';S.key='';S.imgProvider='iso';S.imgKey='';S.tavily='';S.searchModel='';if(!MODELS.some(function(m){return m[0]===S.model;}))S.model='';}
+if(['short','balanced','long'].indexOf(S.length)<0)S.length='balanced';
 function saveS(){LS.set('iso1.s',S);}
 var chats=(LS.get('iso1.chats',[])||[]).map(function(c){c.msgs=(c.msgs||[]).filter(function(m){return m.role==='user'||m.content||m.gen||m.err;});return c;});
 chats=chats.filter(function(c){return c.msgs.length;});var curId=null;
@@ -859,6 +862,7 @@ function sysPrompt(hint){
   var s=PERSONA+'\nتاريخ اليوم: '+new Date().toISOString().slice(0,10)+'.';
   if(S.name)s+='\nاسم المستخدم: '+S.name+' (استخدمه بشكل طبيعي دون مبالغة).';
   if(S.lang==='ar')s+='\nأجب دائماً بالعربية.';else if(S.lang==='en')s+='\nAlways answer in English.';
+  if(S.length==='short')s+='\nاجعل الرد قصيراً ومباشراً قدر الإمكان.';else if(S.length==='long')s+='\nاشرح بالتفصيل مع أمثلة عندما يفيد ذلك.';
   if(S.persona)s+='\nتعليمات إضافية من المستخدم:\n'+S.persona;
   if(hint)s+='\n'+hint;
   return s;
@@ -1149,39 +1153,37 @@ async function runTool(id){
 /* ---------- settings ---------- */
 function openSettings(){
   var m=$('#modal'),sh=$('#sheet');
-  var pOpts=Object.keys(PROVIDERS).map(function(k){return'<option value="'+k+'"'+(S.provider===k?' selected':'')+'>'+PROVIDERS[k].label+'</option>';}).join('');
+  function opts(arr,cur){return arr.map(function(o){return'<option value="'+o[0]+'"'+(cur===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('');}
   sh.innerHTML='<div class="sh-h"><h2>الإعدادات</h2><button class="ib" id="sClose" type="button" aria-label="إغلاق">'+ico('x')+'</button></div>'+
-  '<h3 class="sec">نموذج المحادثة</h3><div class="field"><label for="sPv">المزوّد</label><select class="select" id="sPv">'+pOpts+'</select></div><p class="hint" id="sHint"></p>'+
-  '<div class="field"><label for="sKey">مفتاح API</label><input class="input" id="sKey" type="password" autocomplete="off" dir="ltr" placeholder="الصق المفتاح هنا"></div>'+
-  '<div class="field"><label for="sBase">عنوان الخدمة</label><input class="input" id="sBase" dir="ltr"></div>'+
-  '<div class="field"><label for="sModel">اسم النموذج</label><input class="input" id="sModel" list="dlTxt" dir="ltr"><datalist id="dlTxt"></datalist></div>'+
-  '<div class="row"><button class="btn sm" id="sList" type="button">جلب النماذج</button><button class="btn sm" id="sTest" type="button">اختبار الاتصال</button></div><p class="hint" id="sStat" role="status"></p>'+
-  '<h3 class="sec">الصور</h3><div class="field"><label for="sIp">مصدر الصور</label><select class="select" id="sIp">'+(PUB?'<option value="iso">Thoth (مجاني)</option>':'')+'<option value="pollinations">Pollinations</option><option value="compat">نفس المزوّد (متوافق مع OpenAI)</option></select></div>'+
-  '<div class="field"><label for="sIk">مفتاح Pollinations للصور (اتركه فارغاً إن كان هو مفتاح المحادثة)</label><input class="input" id="sIk" type="password" autocomplete="off" dir="ltr"></div>'+
-  '<div class="field"><label for="sIm">نموذج الصور</label><input class="input" id="sIm" dir="ltr"></div><label class="chk"><input type="checkbox" id="sEn"> تحسين وصف الصور تلقائياً</label>'+
-  '<h3 class="sec">البحث</h3><p class="hint">البحث الافتراضي يعتمد على ويكيبيديا. لتوسيعه أضف أحد الخيارين:</p><div class="field"><label for="sTv">مفتاح Tavily (اختياري)</label><input class="input" id="sTv" type="password" autocomplete="off" dir="ltr"></div><div class="field"><label for="sSm">نموذج بحث مباشر في الويب (اختياري)</label><input class="input" id="sSm" list="dlTxt" dir="ltr" placeholder="اسم نموذج يدعم البحث"></div>'+
-  '<h3 class="sec">التخصيص</h3><div class="field"><label for="sNm">اسمك</label><input class="input" id="sNm"></div><div class="opts"><div class="field"><label for="sLg">لغة الردود</label><select class="select" id="sLg"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option></select></div><div class="field"><label for="sTh">المظهر</label><select class="select" id="sTh"><option value="auto">حسب الجهاز</option><option value="light">فاتح</option><option value="dark">داكن</option></select></div><div class="field"><label for="sDl">لغة الإملاء الصوتي</label><select class="select" id="sDl"><option value="ar-EG">العربية (مصر)</option><option value="ar-SA">العربية (السعودية)</option><option value="en-US">English</option></select></div></div>'+
-  '<div class="field"><label for="sTp">الإبداع في الردود: <span id="sTpV"></span></label><input id="sTp" type="range" min="0" max="1.2" step="0.1"></div><div class="field"><label for="sPs">تعليمات إضافية دائمة</label><textarea class="textarea" id="sPs" rows="3" placeholder="مثال: خاطبني بلهجة مصرية وكن مختصراً"></textarea></div>'+
-  '<h3 class="sec">البيانات</h3><p class="hint">كل شيء يُحفظ في متصفحك فقط. تُرسل رسائلك إلى المزوّد الذي تختاره لتوليد الردود.</p><div class="row"><button class="btn sm" id="sExp" type="button">تصدير المحادثات</button><label class="btn sm" for="sImp">استيراد</label><input type="file" id="sImp" accept="application/json" hidden><button class="btn sm danger" id="sClr" type="button">مسح كل البيانات</button></div>';
+  '<h3 class="sec">المظهر</h3><div class="field"><label for="sTh">الوضع</label><select class="select" id="sTh">'+opts([['auto','حسب الجهاز'],['light','فاتح'],['dark','داكن']],S.theme)+'</select></div>'+
+  '<h3 class="sec">اللغة</h3><div class="opts"><div class="field"><label for="sLg">لغة الردود</label><select class="select" id="sLg">'+opts([['auto','تلقائي'],['ar','العربية'],['en','English']],S.lang)+'</select></div><div class="field"><label for="sDl">لغة الإملاء الصوتي</label><select class="select" id="sDl">'+opts([['ar-EG','العربية (مصر)'],['ar-SA','العربية (السعودية)'],['en-US','English']],S.dictLang)+'</select></div></div>'+
+  '<h3 class="sec">الذكاء الاصطناعي</h3><div class="field"><label for="sMd">النموذج</label><select class="select" id="sMd">'+opts(MODELS,S.model)+'</select></div>'+
+  '<div class="field"><label for="sLn">طول الرد</label><select class="select" id="sLn">'+opts([['short','مختصر'],['balanced','متوازن'],['long','مفصّل']],S.length)+'</select></div>'+
+  '<div class="field"><label for="sTp">الإبداع في الردود: <span id="sTpV"></span></label><input id="sTp" type="range" min="0" max="1.2" step="0.1"></div>'+
+  '<label class="chk"><input type="checkbox" id="sEn"> تحسين وصف الصور تلقائياً</label>'+
+  '<h3 class="sec">التخصيص</h3><div class="field"><label for="sNm">اسمك</label><input class="input" id="sNm"></div><div class="field"><label for="sPs">تعليمات إضافية دائمة</label><textarea class="textarea" id="sPs" rows="3" placeholder="مثال: خاطبني بلهجة مصرية وكن مختصراً"></textarea></div>'+
+  '<h3 class="sec">المحادثات</h3><p class="hint" id="sCnt"></p><div id="sList" class="row" style="flex-direction:column;align-items:stretch;gap:6px;max-height:180px;overflow-y:auto"></div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn sm" id="sExp" type="button">تصدير</button><label class="btn sm" for="sImp">استيراد</label><input type="file" id="sImp" accept="application/json" hidden><button class="btn sm danger" id="sClr" type="button">حذف كل المحادثات</button></div>'+
+  '<p class="hint">كل شيء يُحفظ في متصفحك فقط. تُرسل رسائلك إلى خدمة Thoth لتوليد الردود.</p>';
   var set=function(id,k,num){var e=$(id);e.addEventListener('input',function(){S[k]=num?+e.value:e.value.trim();saveS();});};
-  $('#sKey').value=S.key;set('#sKey','key');$('#sBase').value=S.base;set('#sBase','base');$('#sModel').value=S.model;set('#sModel','model');
-  $('#sIp').value=S.imgProvider;$('#sIp').addEventListener('change',function(){S.imgProvider=this.value;saveS();});
-  $('#sIk').value=S.imgKey;set('#sIk','imgKey');$('#sIm').value=S.imgModel;set('#sIm','imgModel');
   $('#sEn').checked=!!S.enhance;$('#sEn').addEventListener('change',function(){S.enhance=this.checked;IM.enhance=this.checked;saveS();});
-  $('#sTv').value=S.tavily;set('#sTv','tavily');$('#sSm').value=S.searchModel;set('#sSm','searchModel');
   $('#sNm').value=S.name;set('#sNm','name');$('#sPs').value=S.persona;$('#sPs').addEventListener('input',function(){S.persona=this.value;saveS();});
-  $('#sLg').value=S.lang;$('#sLg').addEventListener('change',function(){S.lang=this.value;saveS();});
-  $('#sTh').value=S.theme;$('#sTh').addEventListener('change',function(){S.theme=this.value;saveS();applyTheme();});
-  $('#sDl').value=S.dictLang;$('#sDl').addEventListener('change',function(){S.dictLang=this.value;saveS();});
+  $('#sLg').addEventListener('change',function(){S.lang=this.value;saveS();});
+  $('#sMd').addEventListener('change',function(){S.model=this.value;saveS();});
+  $('#sLn').addEventListener('change',function(){S.length=this.value;saveS();});
+  $('#sTh').addEventListener('change',function(){S.theme=this.value;saveS();applyTheme();});
+  $('#sDl').addEventListener('change',function(){S.dictLang=this.value;saveS();});
   $('#sTp').value=S.temp;$('#sTpV').textContent=S.temp;$('#sTp').addEventListener('input',function(){S.temp=+this.value;$('#sTpV').textContent=S.temp;saveS();});
-  function hint(){var p=pv();$('#sHint').innerHTML=esc(p.hint||'')+(p.link?' <a href="'+p.link+'" target="_blank" rel="noopener">احصل على مفتاح</a>':'');$('#sBase').placeholder=p.base||'https://…/v1';$('#sModel').placeholder=p.model||'اسم النموذج';}
-  hint();
-  $('#sPv').addEventListener('change',function(){S.provider=this.value;S.base='';S.model='';$('#sBase').value='';$('#sModel').value='';saveS();hint();});
-  $('#sList').addEventListener('click',async function(){$('#sStat').textContent='جارٍ الجلب…';try{var l=await listModels('text');$('#dlTxt').innerHTML=l.map(function(x){return'<option value="'+esc(x)+'">';}).join('');$('#sStat').textContent='تم جلب '+l.length+' نموذج. اختر من القائمة بالنقر على خانة الاسم.';}catch(e){$('#sStat').textContent=e.message;}});
-  $('#sTest').addEventListener('click',async function(){$('#sStat').textContent='جارٍ الاختبار…';try{var t=await chatCall([{role:'user',content:'Reply with the single word: ok'}],{temperature:0,timeout:30000});$('#sStat').textContent='نجح الاتصال. ردّ النموذج: '+String(t).slice(0,60);}catch(e){$('#sStat').textContent=e.message;}});
-  $('#sExp').addEventListener('click',function(){download('iso1-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({v:1,chats:chats.map(function(c){return{id:c.id,title:c.title,ts:c.ts,msgs:c.msgs.map(stripMsg)};}),gallery:gallery}),'application/json');});
-  $('#sImp').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result),ids={};chats.forEach(function(c){ids[c.id]=1;});(d.chats||[]).forEach(function(c){if(c&&c.id&&!ids[c.id])chats.push(c);});chats.sort(function(a,b){return b.ts-a.ts;});saveChats();toast('تم الاستيراد');renderHistory();}catch(e){toast('ملف غير صالح');}};fr.readAsText(f);});
-  var clr=$('#sClr'),armed=false;clr.addEventListener('click',function(){if(!armed){armed=true;clr.textContent='اضغط مرة أخرى للتأكيد';return;}['iso1.s','iso1.chats','iso1.cur','iso1.gallery','iso1.view'].forEach(LS.del);location.reload();});
+  function list(){
+    var cs=chats.filter(function(c){return c.msgs&&c.msgs.length;});
+    $('#sCnt').textContent=cs.length?('عدد المحادثات: '+cs.length):'لا توجد محادثات محفوظة.';
+    var box=$('#sList');box.innerHTML='';
+    cs.forEach(function(c){var r=document.createElement('div');r.className='row';r.style.cssText='justify-content:space-between;align-items:center;gap:8px';var t=document.createElement('span');t.textContent=c.title||'محادثة';t.style.cssText='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1';var d=document.createElement('button');d.type='button';d.className='btn sm danger';d.textContent='حذف';d.addEventListener('click',function(){delChat(c.id);list();});r.appendChild(t);r.appendChild(d);box.appendChild(r);});
+  }
+  list();
+  $('#sExp').addEventListener('click',function(){download('thoth-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({v:1,chats:chats.map(function(c){return{id:c.id,title:c.title,ts:c.ts,msgs:c.msgs.map(stripMsg)};}),gallery:gallery}),'application/json');});
+  $('#sImp').addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;var fr=new FileReader();fr.onload=function(){try{var d=JSON.parse(fr.result),ids={};chats.forEach(function(c){ids[c.id]=1;});(d.chats||[]).forEach(function(c){if(c&&c.id&&!ids[c.id])chats.push(c);});chats.sort(function(a,b){return b.ts-a.ts;});saveChats();toast('تم الاستيراد');renderHistory();list();}catch(e){toast('ملف غير صالح');}};fr.readAsText(f);});
+  var clr=$('#sClr'),armed=false;clr.addEventListener('click',function(){if(!armed){armed=true;clr.textContent='اضغط مرة أخرى للتأكيد';return;}if(UI.busy&&UI.ctrl)UI.ctrl.abort();chats=[];freshChat();saveChats();renderHistory();list();clr.textContent='حذف كل المحادثات';armed=false;toast('تم حذف كل المحادثات');});
   $('#sClose').addEventListener('click',closeSettings);
   m.hidden=false;
 }
@@ -1636,7 +1638,6 @@ window.__isoAddons=1;
 </script>
 </body>
 </html>
-
 
 
 
