@@ -6,7 +6,7 @@ const H = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 
 const out = (o, s, extra) => new Response(JSON.stringify(o), { status: s || 200, headers: Object.assign({}, H, extra || {}) });
 // Tavily: 1,000 free credits a month; a basic search costs 1 credit, an advanced search costs 2.
 // monthCredits leaves headroom for manual checks, so search slows down instead of dying mid-month.
-const LIMITS = { ipMin: 6, ipDay: 20, allDay: 40, monthCredits: 800 };
+const LIMITS = { ipMin: 6, ipDay: 20, allDay: 120, monthCredits: 800 };
 
 async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s + ':thoth'));
