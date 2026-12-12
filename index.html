@@ -587,7 +587,7 @@ chats=chats.filter(function(c){return c.msgs.length;});var curId=null;
 var gallery=LS.get('iso1.gallery',[])||[];
 var UI={view:'chat',toolsOpen:false,imgMode:false,webMode:false,busy:false,ctrl:null,attach:null};
 var COARSE=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
-var PERSONA='أنت Thoth، مساعد ذكاء اصطناعي ذكي ودود.\n- أجب بلغة المستخدم نفسها وبأسلوب طبيعي (فصحى مبسّطة، أو بلهجته إن كتب بها).\n- ابدأ بالجواب مباشرة ثم أضف التفاصيل عند الحاجة. كن دقيقاً ومختصراً.\n- استخدم Markdown: عناوين قصيرة وقوائم وجداول للمقارنة وكتل كود مع اسم اللغة.\n- إن لم تكن متأكداً فقل ذلك صراحة، ولا تخترع معلومات أو مصادر أو روابط.\n- يستطيع المستخدم طلب صورة بكتابة "ارسم ..." أو من تبويب الصور، وطلب بحث من زر البحث بالويب. لا تدّعِ أنك أنشأت صورة أو بحثت في الويب إن لم يحدث ذلك فعلاً في هذه المحادثة.\n- إن سُئلت عن هويتك فأنت Thoth، ولا تذكر تفاصيل النموذج الداخلي لأنك لا تعرفها بدقة.\n- عند طلب مخطط أو رسم بياني للعلاقات أو الخطوات، اكتبه ككتلة ```mermaid (مثل flowchart). وعند طلب كود بايثون قابل للتشغيل اكتبه في كتلة ```python كاملة ويطبع نتيجته بـ print.\n- لرسم بياني بالأرقام اكتب كتلة ```chart تحوي JSON فقط بالشكل {"type":"bar","labels":[...],"label":"...","data":[...]} (الأنواع: bar, line, pie). ولرمز QR اكتب كتلة ```qr تحوي النص أو الرابط فقط. ولرسم SVG اكتبه في كتلة ```svg.';
+var PERSONA='أنت Thoth، مساعد ذكاء اصطناعي ذكي ودود.\n- أجب بلغة المستخدم نفسها وبأسلوب طبيعي (فصحى مبسّطة، أو بلهجته إن كتب بها).\n- ابدأ بالجواب مباشرة ثم أضف التفاصيل عند الحاجة. كن دقيقاً ومختصراً.\n- استخدم Markdown: عناوين قصيرة وقوائم وجداول للمقارنة وكتل كود مع اسم اللغة.\n- إن لم تكن متأكداً فقل ذلك صراحة، ولا تخترع معلومات أو مصادر أو روابط.\n- لو السؤال عن سعر أو منتج أو حدث ممكن يكون اتغير بعد آخر معرفة عندك، متقولش إنه «لم يُعلن عنه» من غير دليل؛ قول إنك مش متأكد واقترح البحث بالويب.\n- يستطيع المستخدم طلب صورة بكتابة "ارسم ..." أو من تبويب الصور، وطلب بحث من زر البحث بالويب. لا تدّعِ أنك أنشأت صورة أو بحثت في الويب إن لم يحدث ذلك فعلاً في هذه المحادثة.\n- إن سُئلت عن هويتك فأنت Thoth، ولا تذكر تفاصيل النموذج الداخلي لأنك لا تعرفها بدقة.\n- عند طلب مخطط أو رسم بياني للعلاقات أو الخطوات، اكتبه ككتلة ```mermaid (مثل flowchart). وعند طلب كود بايثون قابل للتشغيل اكتبه في كتلة ```python كاملة ويطبع نتيجته بـ print.\n- لرسم بياني بالأرقام اكتب كتلة ```chart تحوي JSON فقط بالشكل {"type":"bar","labels":[...],"label":"...","data":[...]} (الأنواع: bar, line, pie). ولرمز QR اكتب كتلة ```qr تحوي النص أو الرابط فقط. ولرسم SVG اكتبه في كتلة ```svg.';
 var SUGGEST=['اشرح لي الذكاء الاصطناعي ببساطة','ارسم قطة رائد فضاء بأسلوب أيزومتري','اكتب رسالة اعتذار مهذبة عن التأخر في العمل','ما الفرق بين HTTP و HTTPS؟','اقترح علي ٥ أفكار مشاريع صغيرة'];
 var STYLES={none:['بدون',''],real:['واقعي',', photorealistic, natural lighting, high detail'],anime:['أنمي',', anime style, vibrant colors, clean line art'],d3:['ثلاثي الأبعاد',', 3D render, soft studio lighting'],iso:['أيزومتري',', isometric illustration, clean geometry, soft shadows'],oil:['رسم زيتي',', oil painting, visible brush strokes'],water:['ألوان مائية',', watercolor illustration, soft washes'],cyber:['سايبربانك',', cyberpunk, neon lights, rainy night'],logo:['شعار',', minimal vector logo, flat design, white background'],pixel:['بكسل',', pixel art, 16-bit']};
 
@@ -762,18 +762,20 @@ async function runResearch(o){
   step('plan');try{queries=await planQueries(q,sig);}catch(e){if(e.name==='AbortError')throw e;queries=[q];}
   step('collect');var tasks=[];
   queries.slice(0,3).forEach(function(qq){tasks.push(wikiSearch(qq,Math.max(2,Math.ceil(N/2)),sig).catch(function(){return[];}));});
-  tasks.unshift(tavilySearch(q,N,depth,sig).catch(function(e){if(e.name==='AbortError')throw e;return[];}));
+  var webOk=false,wq=[q];queries.forEach(function(x){if(wq.indexOf(x)<0)wq.push(x);});
+  wq.slice(0,2).forEach(function(qq,i){tasks.push(tavilySearch(qq,i?Math.max(3,Math.ceil(N/2)):N,depth,sig).then(function(r){if(r&&r.length)webOk=true;return r;}).catch(function(e){if(e.name==='AbortError')throw e;return[];}));});
   (o.urls||[]).forEach(function(u){tasks.push(readUrl(u,sig).then(function(t){return[{title:u,url:u,text:t}];}).catch(function(){return[];}));});
   var found=[].concat.apply([],await Promise.all(tasks)),seen={},src=[];
   found.forEach(function(s){var k=s.url||s.title;if(!k||seen[k])return;seen[k]=1;src.push(s);});
-  src=src.slice(0,N+(o.urls||[]).length);
+  src=src.slice(0,Math.max(6,N)+(o.urls||[]).length);
   if(S.searchModel&&o.live!==false){try{var lv=await chatCall([{role:'system',content:'Search the web for the user\'s question and answer concisely and factually. List the URLs of the pages you used.'},{role:'user',content:q}],{model:S.searchModel,temperature:0.2,signal:sig});if(lv)src.unshift({title:'نتائج البحث المباشر ('+S.searchModel+')',url:'',text:lv.slice(0,6000)});}catch(e){if(e.name==='AbortError')throw e;}}
   step('write');
   var ctx=src.map(function(s,i){return'['+(i+1)+'] '+s.title+(s.url?' — '+s.url:'')+'\n'+(s.text||'').slice(0,2200);}).join('\n\n');
   var len={fast:'about 200-300 words',mid:'about 500-700 words with short headed sections',deep:'about 900-1300 words with headed sections, a table if useful, and a short list of open questions'}[depth];
-  var sys='You are a careful research analyst. Write a well-structured report using ONLY the numbered sources provided (cite inline like [1], [2]); where sources are silent, clearly mark the statement as general knowledge. Rewrite everything in your own words and never copy sentences verbatim. Do not invent sources, URLs, quotes, dates or numbers. If sources disagree or are insufficient, say so. Start with a 2-3 sentence summary, then details, then one or two lines on the limits of the sources. Use Markdown.';
+  var sys='You are a careful research analyst. Write a well-structured report using ONLY the numbered sources provided (cite inline like [1], [2]); where sources are silent, clearly mark the statement as general knowledge. If the user asked for a price or fact in a specific currency or unit, state that currency explicitly; if the sources only give another currency, say so plainly and give the figure the sources do state. Rewrite everything in your own words and never copy sentences verbatim. Do not invent sources, URLs, quotes, dates or numbers. If sources disagree or are insufficient, say so. Start with a 2-3 sentence summary, then details, then one or two lines on the limits of the sources. Use Markdown.';
   var user='Topic / question: '+q+'\nLength: '+len+'\nOutput language: '+(o.lang&&o.lang!=='same'?LN[o.lang]:'the same language as the topic')+'\n\n'+(src.length?'Sources:\n'+ctx:'No external sources were found. Answer from general knowledge and state clearly that nothing was verified against sources.');
   var text=await chatCall([{role:'system',content:sys},{role:'user',content:user}],{temperature:0.3,signal:sig,onDelta:o.onDelta});
+  if(!webOk)text='> \u26a0\ufe0f \u0627\u0644\u0628\u062d\u062b \u0627\u0644\u062d\u064a \u063a\u064a\u0631 \u0645\u062a\u0627\u062d \u0627\u0644\u0622\u0646 (\u062d\u062f \u0627\u0644\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u0623\u0648 \u062e\u0637\u0623 \u0645\u0624\u0642\u062a)\u060c \u0641\u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u0646 \u0645\u0639\u0631\u0641\u0629 \u0627\u0644\u0646\u0645\u0648\u0630\u062c \u0648\u0642\u062f \u062a\u0643\u0648\u0646 \u0642\u062f\u064a\u0645\u0629. \u062c\u0631\u0651\u0628 \u062a\u0627\u0646\u064a \u0628\u0639\u062f \u0634\u0648\u064a\u0629.\n\n'+text;
   return{text:text,sources:src.map(function(s){return{title:s.title,url:s.url};})};
 }
 
@@ -867,13 +869,22 @@ var ROUTES={
  image:{label:'رسم صورة',icon:'image'},
  edit:{label:'تعديل صورة',icon:'image'}
 };
+var FRESH=/(ابحث|دور علي|بحث عن|ابحث عن|search for|look up|google |اخر اخبار|latest news|ما اخر|اليوم|الان|حاليا|سعر|اسعار|نتيجه|نتايج|مباراه|طقس|اخبار|today|right now|current|latest|price|pricing|cost|how much|release date|score|weather|news|ثمن|تكلفه|بكام|بكم|امتي|متي|اتوفر|متوفر|نزل|يورو|دولار|جنيه|euro|usd|egp|gbp|dollar)/;
+function needsFresh(text){
+  var t=normAr(String(text||'')).toLowerCase(),head=t.slice(0,160);
+  if(String(text||'').length<=8)return false;
+  if(FRESH.test(head))return true;
+  if(/(^|[^\u0621-\u064A])\u0643\u0627\u0645([^\u0621-\u064A]|$)/.test(head))return true;
+  if(/20(2[4-9]|3[0-9])/.test(head))return true;
+  return false;
+}
 function detectRoute(text,att){
   var t=normAr(String(text||'')).toLowerCase(),head=t.slice(0,160);
   if(att&&/(عدل|غير|احذف|ازل|امسح|ازاله|اضف|حول|لون|اجعل|خلفيه|edit|remove|replace|change|make it|turn|add|background)/.test(head)&&!/(ما هذه|ماذا|وصف|اشرح|what is|describe|explain|read|extract|ترجم|translate)/.test(head))return 'edit';
   if(att)return null;
   if(isImageIntent(text))return 'image';
   if(/(ترجم|ترجمه|translate)/.test(head))return 'translate';
-  if(extractUrls(text).length||/(ابحث|دور علي|بحث عن|ابحث عن|search for|look up|google |اخر اخبار|latest news|ما اخر|اليوم|الان|حاليا|سعر|اسعار|نتيجه|نتايج|مباراه|طقس|اخبار|today|right now|current|latest|price of|score|weather|news)/.test(head)&&text.length>8)return 'web';
+  if(extractUrls(text).length||needsFresh(text))return 'web';
   if(/(لخص|تلخيص|اختصر|summari[sz]e|tl;?dr)/.test(head))return 'summarize';
   if(/(اعد صياغه|اعد كتابه|صياغه اخري|reword|paraphrase|rephrase|rewrite)/.test(head))return 'rewrite';
   if(/(صحح|دقق|تدقيق|اخطاء|proofread|grammar|spell)/.test(head))return 'proofread';
@@ -1072,7 +1083,7 @@ async function runAssistant(c,mode,text,route){
       am.gen={prompt:r.prompt,ratio:r.ratio,thumb:r.thumb||null,url:r.blob?null:r.url};am.objUrl=r.objUrl;am.blob=r.blob;
       if(r.thumb){gallery.unshift({id:am.id,prompt:r.prompt,ratio:r.ratio,thumb:r.thumb,ts:Date.now()});saveGallery();}
     }else if(mode==='web'){
-      var res=await runResearch({query:text,depth:'fast',signal:sig,urls:extractUrls(text),onStep:function(s){am.status={plan:'تخطيط البحث…',collect:'جارٍ جمع المصادر…',write:'جارٍ كتابة الإجابة…'}[s];paintMsg(am);},onDelta:function(full){am.status='';am.content=full;scheduleMsgPaint(am);}});
+      var res=await runResearch({query:text,depth:'mid',signal:sig,urls:extractUrls(text),onStep:function(s){am.status={plan:'تخطيط البحث…',collect:'جارٍ جمع المصادر…',write:'جارٍ كتابة الإجابة…'}[s];paintMsg(am);},onDelta:function(full){am.status='';am.content=full;scheduleMsgPaint(am);}});
       am.content=res.text;am.sources=res.sources;
     }else{
       await chatCall(buildContext(c,am,route&&ROUTES[route]?ROUTES[route].hint:''),{temperature:S.temp,signal:sig,onDelta:function(full){am.status='';am.content=full;scheduleMsgPaint(am);}});
