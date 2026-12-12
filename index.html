@@ -764,7 +764,7 @@ async function runResearch(o){
   queries.slice(0,3).forEach(function(qq){tasks.push(wikiSearch(qq,Math.max(2,Math.ceil(N/2)),sig).catch(function(){return[];}));});
   var webOk=false,wq=[q],lat=[],oth=[];queries.forEach(function(x){if(x===q||wq.indexOf(x)>-1)return;(/[A-Za-z]/.test(x)?lat:oth).push(x);});
   wq=wq.concat(lat,oth);
-  wq.slice(0,2).forEach(function(qq,i){tasks.push(tavilySearch(qq,i?Math.max(3,Math.ceil(N/2)):N,depth,sig).then(function(r){if(r&&r.length)webOk=true;return r;}).catch(function(e){if(e.name==='AbortError')throw e;return[];}));});
+  wq.slice(0,2).forEach(function(qq,i){tasks.unshift(tavilySearch(qq,i?Math.max(3,Math.ceil(N/2)):N,depth,sig).then(function(r){if(r&&r.length)webOk=true;return r;}).catch(function(e){if(e.name==='AbortError')throw e;return[];}));});
   (o.urls||[]).forEach(function(u){tasks.push(readUrl(u,sig).then(function(t){return[{title:u,url:u,text:t}];}).catch(function(){return[];}));});
   var found=[].concat.apply([],await Promise.all(tasks)),seen={},src=[];
   found.forEach(function(s){var k=s.url||s.title;if(!k||seen[k])return;seen[k]=1;src.push(s);});
